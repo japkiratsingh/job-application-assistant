@@ -31,6 +31,8 @@
     MIN_DELAY_MS: 40000,       // wait between applications (randomized between min/max)
     MAX_DELAY_MS: 100000,
     geminiKey: __CFG.geminiKey || '',   // optional: Gemini API key for unmatched questions
+    MIN_SALARY_LPA: Number((__CFG.CV || {}).minSalaryLPA) || 0, // skip cards whose DISCLOSED top salary is below this (MIN_SALARY_LPA in .env); undisclosed still applied
+    INR_PER: { '₹': 1, '$': 88, '€': 95, '£': 112 }, // rough FX so $/€/£ salaries compare against MIN_SALARY_LPA
 
     // Job titles to apply to (case-insensitive substring match on the job title)
     TITLE_KEYWORDS: [
@@ -776,6 +778,15 @@ ${links}`;
     return CONFIG.TITLE_KEYWORDS.some((k) => lower.includes(k)) &&
            !CONFIG.TITLE_BLOCKLIST.some((k) => (k instanceof RegExp ? k.test(lower) : lower.includes(k)));
   };
+  // "₹15L – ₹30L" → 30, "$40k – $60k" → ~52.8, "₹1.2 cr – ₹1.6 cr" → 160; null when not disclosed
+  const UNIT = { cr: 1e7, l: 1e5, m: 1e6, k: 1e3 };
+  const maxSalaryLPA = (s) => {
+    const vals = [...(s || '').matchAll(/([₹$€£])\s?([\d.,]+)\s?(cr|l|m|k)?/gi)]
+      .map(([, cur, n, u]) => parseFloat(n.replace(/,/g, '')) * (UNIT[(u || '').toLowerCase()] || 1) * CONFIG.INR_PER[cur] / 1e5);
+    return vals.length ? Math.max(...vals) : null;
+  };
+  const salaryOk = (s) => { const top = maxSalaryLPA(s); return top == null || top >= CONFIG.MIN_SALARY_LPA; };
+  const jobOk = (job) => titleOk(job.title) && salaryOk(job.salary);
 
   // 2026 UI: job cards no longer carry an Apply button. Clicking the job link opens
   // an SPA overlay (URL gains ?job_listing_slug=…) with the "Apply to <Company>"
@@ -837,7 +848,7 @@ ${links}`;
     const afterRows = findJobRows();
     return {
       newCards: afterRows.some((job) => !before.has(job.href)),
-      matchingJob: afterRows.some((job) => !seen.has(job.href) && titleOk(job.title)),
+      matchingJob: afterRows.some((job) => !seen.has(job.href) && jobOk(job)),
       scroller: scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body
         ? 'window'
         : `${scroller.tagName.toLowerCase()}.${String(scroller.className || '').split(' ').filter(Boolean).slice(0, 2).join('.')}`,
@@ -891,7 +902,7 @@ ${links}`;
 
   while (applied < CONFIG.MAX_APPLICATIONS) {
     const allRows = findJobRows();
-    const jobs = allRows.filter((j) => !seen.has(j.href) && titleOk(j.title));
+    const jobs = allRows.filter((j) => !seen.has(j.href) && jobOk(j));
 
     if (!jobs.length) {
       // Diagnostics so failures are debuggable from the console output
