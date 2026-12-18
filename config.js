@@ -41,6 +41,7 @@ const CV = {
   noticePeriod: g('NOTICE_PERIOD'),
   currentCTC: g('CURRENT_CTC'),                 // bare number for chatbots, e.g. "10"
   expectedCTC: g('EXPECTED_CTC'),               // e.g. "18-25"
+  minSalaryLPA: g('MIN_SALARY_LPA') || g('CURRENT_CTC'), // skip jobs whose disclosed top salary is below this
   currentSalary: g('CURRENT_CTC') + ' LPA',     // formatted for free-text fields
   expectedSalary: g('EXPECTED_CTC') + ' LPA',
   dob: g('DOB'),

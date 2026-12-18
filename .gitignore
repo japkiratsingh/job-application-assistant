@@ -5,6 +5,8 @@ node_modules/
 .env.local
 .env.*.local
 .wellfound-chrome-profile/
+.naukri-apply-profile/
+.indeed-chrome-profile/
 
 # Generated application history and daily state
 applications*.csv

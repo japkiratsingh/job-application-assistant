@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "main": "auto-apply-runner.js",
   "scripts": {
-    "check": "node --check wellfound-auto-apply.js && node --check auto-apply-runner.js && node --check backfill-xlsx.js && node --check config.js",
+    "check": "node --check wellfound-auto-apply.js && node --check naukri-auto-apply.js && node --check auto-apply-runner.js && node --check backfill-xlsx.js && node --check config.js",
     "wellfound:login": "node auto-apply-runner.js wellfound login",
     "wellfound:dry": "node auto-apply-runner.js wellfound",
     "wellfound:live": "node auto-apply-runner.js wellfound --live",
+    "naukri:login": "node auto-apply-runner.js naukri login",
+    "naukri:dry": "node auto-apply-runner.js naukri",
+    "naukri:live": "node auto-apply-runner.js naukri --live",
     "xlsx:backfill": "node backfill-xlsx.js"
   },
   "keywords": [

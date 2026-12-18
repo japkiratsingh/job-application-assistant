@@ -73,12 +73,14 @@ const SITES = {
     // collides with the hourly refresh on .naukri-chrome-profile. Re-copy if it logs out.
     profile: '.naukri-apply-profile',
     searches: [
-      'https://www.naukri.com/full-stack-developer-jobs?experience=1',
-      'https://www.naukri.com/software-developer-jobs?experience=1',
-      'https://www.naukri.com/backend-developer-jobs?experience=1',
-      'https://www.naukri.com/mern-stack-developer-jobs?experience=1',
-      'https://www.naukri.com/react-js-developer-jobs?experience=1',
-      'https://www.naukri.com/node-js-developer-jobs?experience=1',
+      // freshest first: posted in the last day, CTC buckets from 15-25 L upward (the site script drops disclosed salaries under MIN_SALARY_LPA)
+      'https://www.naukri.com/software-engineer-jobs?sort=f&jobAge=1&experience=3&ctcFilter=15to25&ctcFilter=25to50&ctcFilter=50to75',
+      'https://www.naukri.com/software-engineer-jobs?experience=2',
+      'https://www.naukri.com/backend-developer-jobs?experience=2',
+      'https://www.naukri.com/node-js-developer-jobs?experience=2',
+      'https://www.naukri.com/full-stack-developer-jobs?experience=2',
+      'https://www.naukri.com/sde-jobs?experience=2',
+      'https://www.naukri.com/ai-engineer-jobs?experience=2',
     ],
     loginUrl: 'https://www.naukri.com/nlogin/login',
     // inject only on search pages (…-jobs…), never into the job popup the script drives itself
@@ -91,7 +93,7 @@ const SITES = {
 
 const site = SITES[SITE_ARG];
 if (!site) {
-  console.log('Usage: node auto-apply-runner.js <indeed|wellfound> [login|--live]');
+  console.log('Usage: node auto-apply-runner.js <wellfound|naukri> [login|--live]');
   process.exit(1);
 }
 
